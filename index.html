@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1028">
+  <meta name="description" content="一座可以听见的像素海湾。拖动月亮，拨动时间，看潮水淹没又放开岸边的礁石。">
+  <title>汐间 Tideglass · 望潮湾</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+    <symbol id="muted" viewBox="0 0 24 24"><path d="M11 4 5.5 9H2v6h3.5l5.5 5zM16 10l5 5m-5 0 5-5"/></symbol>
+    <symbol id="volume" viewBox="0 0 24 24"><path d="M11 4 5.5 9H2v6h3.5l5.5 5zM15 8q4 4 0 8M18 5q7 7 0 14"/></symbol>
+    <symbol id="capture" viewBox="0 0 24 24"><path d="M2 9q0-2 2-2h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+    <symbol id="shrink" viewBox="0 0 24 24"><path d="M10 4v6H4m16 0h-6V4m0 16v-6h6M4 14h6v6"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="upward" viewBox="0 0 24 24"><path d="M4 18 19 5m-11 0h11v11"/></symbol>
+    <symbol id="start" viewBox="0 0 24 24"><path fill="currentColor" d="M6.5 4v16L20 12z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" stroke-linecap="square" d="M8 6v12m8-12v12"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.4 8.4 0 1 1 .8 6.3"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="M9 15 15 9m-4-3 2-2a5 5 0 0 1 7 7l-2 2m-5 5-2 2a5 5 0 0 1-7-7l2-2"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+  </svg>
+  <main id="app">
+    <canvas id="coast" aria-label="望潮湾像素风景，有一座灯塔、一条帆船和随潮水隐现的礁石"></canvas>
+    <div class="shade"></div>
+    <header>
+      <h1><img src="assets/mark.svg" alt="" width="40" height="40"><span>汐间</span><small>TIDEGLASS</small></h1>
+      <nav aria-label="观测工具">
+        <button id="sound" data-tip="开启海浪声" aria-label="开启海浪声" aria-pressed="false"><svg><use href="#muted"/></svg></button>
+        <button id="camera" data-tip="制作明信片" aria-label="制作明信片"><svg><use href="#capture"/></svg></button>
+        <button id="full" data-tip="全屏" aria-label="全屏"><svg><use href="#expand"/></svg></button>
+        <span class="divider"></span>
+        <button id="guide" aria-label="观测手册"><svg><use href="#book"/></svg><span>观测手册</span></button>
+      </nav>
+    </header>
+    <section class="clock" aria-label="模拟时钟">
+      <div class="location"><svg><use href="#pin"/></svg>望潮湾<i></i><span id="daypart">薄暮</span></div>
+      <canvas id="clock" width="80" height="15" role="img" aria-label="18:42"></canvas>
+      <button id="choose" aria-controls="lunar" aria-expanded="false"><canvas id="phaseDisk" width="32" height="32"></canvas><span id="phaseName">满月</span><i></i><span id="strength">大潮</span><svg><use href="#down"/></svg></button>
+    </section>
+    <div id="moon" tabindex="0" role="slider" aria-label="拖动月亮调整月相" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+      <span>左右拖动月亮</span>
+    </div>
+    <section id="lunar" aria-label="选择月相" hidden>
+      <div class="row"><h2>月相</h2><div id="illumination"></div><button class="dismiss" aria-label="关闭月相面板"><svg><use href="#close"/></svg></button></div>
+      <div id="phases"></div>
+      <input type="range" aria-label="调整月相" id="phaseRange" min="0" max="1000" step="1" value="500">
+      <div class="ends"><span>朔月</span><span>满月</span><span>朔月</span></div>
+    </section>
+    <section class="console" aria-label="潮汐模拟器">
+      <div class="info">
+        <div class="readout"><span>模拟潮位</span><span id="trend"><svg><use href="#upward"/></svg><b>涨潮</b></span></div>
+        <div class="number"><strong id="height">2.89</strong><span>m</span></div>
+        <button id="next" title="跳到下一次转潮"><span id="eventName">下次高潮</span><time id="eventTime">20:48</time><svg><use href="#down"/></svg></button>
+      </div>
+      <div class="plot">
+        <div id="chart" role="slider" tabindex="0" aria-label="拖动潮汐曲线调整时间" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="1122">
+          <canvas id="curve"></canvas>
+          <div id="preview" hidden></div>
+        </div>
+        <div class="ticks" id="ticks" aria-hidden="true"></div>
+      </div>
+      <div class="controls">
+        <button id="play" aria-label="播放时间" data-tip="播放时间 · 空格"><svg><use href="#start"/></svg></button>
+        <div class="secondary">
+          <button id="speed" aria-label="切换速度" data-tip="每秒 10 分钟">1×</button>
+          <button id="restart" aria-label="回到初始时刻" data-tip="回到初始时刻"><svg><use href="#reset"/></svg></button>
+        </div>
+      </div>
+    </section>
+    <div id="toast" role="status"></div>
+  </main>
+  <dialog id="manual" aria-labelledby="guideTitle">
+    <div class="row"><h2 id="guideTitle">观测手册</h2><button class="dismiss" aria-label="关闭手册"><svg><use href="#close"/></svg></button></div>
+    <p class="intro">望潮湾是一座虚构的海湾。左右拖动月亮改变月相，沿潮汐曲线拨动时间。试着找到下面四个瞬间，点亮你的观测印章。</p>
+    <div id="stamps"></div>
+    <p class="storage">印章保存在当前浏览器。</p>
+    <details>
+      <summary>月相怎样影响潮差？</summary>
+      <p>朔月和满月前后，太阳、地球和月球接近一条直线，太阳与月球的引潮效应叠加，高潮和低潮的落差通常较大。上弦和下弦月前后，两种效应部分抵消，潮差通常较小。</p>
+      <p>点击左下角的下次高潮或低潮，可以直接跳到转潮时刻。比较满月和上弦月的曲线，看看同一片礁石能露出多少。</p>
+    </details>
+    <details>
+      <summary>模拟方式与数据来源</summary>
+      <p>我们把两个半日分潮和一个全日分潮叠加起来。振幅和延迟是为望潮湾设计的。月相以当天正午为准，播放跨日时按平均朔望月推进。天空中的月亮是月相控制器，位置、大小与天气均为艺术设定。</p>
+      <p>仅作科普与观赏，不能用于出海、赶海或导航。</p>
+      <p><a target="_blank" rel="noopener" href="https://oceanservice.noaa.gov/facts/springtide.html">NOAA · 大潮与小潮 ↗</a>　<a target="_blank" rel="noopener" href="https://science.nasa.gov/moon/moon-phases/">NASA · 月相 ↗</a></p>
+    </details>
+    <details><summary>键盘与播放</summary><p>空格播放或暂停，左右键调整 10 分钟，按住 Shift 加速。聚焦月亮后使用左右键切换月相。M 开关声音，P 制作明信片，Esc 关闭面板。1× 时每秒经过 10 分钟。</p></details>
+    <div class="credit">汐间　 /　 TIDEGLASS　 <a target="_blank" rel="noopener" href="https://github.com/0221lele/tideglass">GitHub ↗</a></div>
+  </dialog>
+  <dialog id="post" aria-labelledby="postTitle">
+    <div class="row"><h2 id="postTitle">此刻的望潮湾</h2><button class="dismiss" aria-label="关闭明信片"><svg><use href="#close"/></svg></button></div>
+    <img id="postcard" alt="当前海湾明信片">
+    <div class="actions">
+      <button id="copy"><svg><use href="#link"/></svg>复制此刻链接</button>
+      <a id="save" download><svg><use href="#download"/></svg>保存图片</a>
+    </div>
+    <input id="address" readonly aria-label="此刻的链接" hidden>
+  </dialog>
+  <noscript>请开启 JavaScript 以运行潮汐模拟。</noscript>
+  <script src="src/model.js"></script>
+  <script src="src/sound.js"></script>
+  <script src="src/scene.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
